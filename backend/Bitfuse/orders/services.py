@@ -26,7 +26,7 @@ from accounts.services import ensure_frozen_balance, ensure_user_wallets, get_pl
 from .models import Order, OrderAuditLog, OrderSettlement
 from .payment_methods import method_details, normalise_transaction_id, transaction_id_error
 
-BUY_RATE_DEFAULT = Decimal("4220.00")  # MWK charged per 1 USDT bought
+BUY_RATE_DEFAULT = Decimal("4900.00")  # MWK charged per 1 USDT bought
 SELL_RATE_DEFAULT = Decimal("4050.00")  # MWK paid per 1 USDT sold
 FEE_DEFAULT = Decimal("1.00")  # percent
 
@@ -105,7 +105,7 @@ def _to_decimal(value) -> Decimal:
 
 
 def _current_rate() -> Rate:
-    """Return the live Rate row with safe defaults (buy 4220 / sell 4050, fee 1%)."""
+    """Return the live Rate row with safe defaults (buy 4900 / sell 4050, fee 1%)."""
     return Rate.current()
 
 

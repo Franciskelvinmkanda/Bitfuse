@@ -16,12 +16,19 @@ from rest_framework.test import APIClient
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 
-from accounts.models import EmailVerificationToken, PasswordResetToken, PhoneOTP, PlatformAccount, Wallet
+from accounts.models import EmailVerificationToken, PasswordResetToken, PhoneOTP, PlatformAccount, Rate, Wallet
 from accounts.services import BlnkReferenceError, get_or_create_platform_account, ensure_user_wallets
 from accounts.auth_services import EmailService
 from orders.services import complete_buy_order, complete_sell_order
 
 User = get_user_model()
+
+
+class RateDefaultsTests(TestCase):
+    def test_current_rate_defaults_to_buy_rate_of_4900(self):
+        Rate.objects.all().delete()
+
+        self.assertEqual(Rate.current().buy_rate, Decimal("4900.00"))
 
 
 class BlnkIntegrationTests(TransactionTestCase):

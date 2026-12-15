@@ -4,10 +4,10 @@ from accounts.models import Rate
 
 
 class Command(BaseCommand):
-    help = "Seeds the current buy/sell rates for the platform (defaults: buy 4220, sell 4050)."
+    help = "Seeds the current buy/sell rates for the platform (defaults: buy 4900, sell 4050)."
 
     def add_arguments(self, parser):
-        parser.add_argument("--buy-rate", type=float, default=4220.0, help="MWK charged per 1 USDT bought")
+        parser.add_argument("--buy-rate", type=float, default=4900.0, help="MWK charged per 1 USDT bought")
         parser.add_argument("--sell-rate", type=float, default=4050.0, help="MWK paid per 1 USDT sold")
         parser.add_argument("--buy-fee", type=float, default=1.0, help="Buy fee percent")
         parser.add_argument("--sell-fee", type=float, default=1.0, help="Sell fee percent")

@@ -149,13 +149,13 @@ class Rate(models.Model):
 
     @classmethod
     def current(cls):
-        """Return the latest rate, or a safe default (buy 4220 / sell 4050, fee 1%) if none exist."""
+        """Return the latest rate, or a safe default (buy 4900 / sell 4050, fee 1%) if none exist."""
         try:
             return cls.objects.latest("updated_at")
         except cls.DoesNotExist:
             return cls(
-                buy_rate=Decimal("4220.00"),
-                sell_rate=Decimal("4050.00"),
+                buy_rate=Decimal("4900.00"),
+                sell_rate=Decimal("4550.00"),
                 buy_fee_percent=Decimal("1.00"),
                 sell_fee_percent=Decimal("1.00"),
             )

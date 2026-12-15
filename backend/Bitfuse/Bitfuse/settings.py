@@ -15,9 +15,12 @@ from pathlib import Path
 
 from datetime import timedelta
 from decouple import config, RepositoryEnv
+from django.core.exceptions import ImproperlyConfigured
+import secrets
 import dj_database_url
 
 TESTING = 'test' in sys.argv
+DEBUG = config("DEBUG", default=True, cast=bool)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -28,16 +31,26 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-import warnings
+# SECURITY WARNING: keep secret keys used in production confidential.
+KNOWN_WEAK_KEYS = {
+    "change-me-later-bitfuse-secret-key-32bytes-min",
+    "change-me-bitfuse-secret-key-32bytes-minimum-length",
+}
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = config("SECRET_KEY", default="change-me-later-bitfuse-secret-key-32bytes-min")
-if len(SECRET_KEY) < 32:
-    warnings.warn("SECRET_KEY is shorter than the recommended 32 bytes minimum length.", UserWarning)
 
-JWT_SIGNING_KEY = config("JWT_SECRET_KEY", default=SECRET_KEY)
-if len(JWT_SIGNING_KEY) < 32:
-    warnings.warn("JWT_SECRET_KEY is shorter than the recommended 32 bytes minimum length.", UserWarning)
+def get_secret_key(name):
+    value = config(name, default=None)
+    if value and value not in KNOWN_WEAK_KEYS and len(value) >= 32:
+        return value
+    if DEBUG or TESTING:
+        return secrets.token_urlsafe(48)
+    raise ImproperlyConfigured(
+        f"{name} must be set to a unique, randomly generated value of at least 32 characters."
+    )
+
+
+SECRET_KEY = get_secret_key("SECRET_KEY")
+JWT_SIGNING_KEY = get_secret_key("JWT_SECRET_KEY")
 
 SIMPLE_JWT = {
     "SIGNING_KEY": JWT_SIGNING_KEY,
@@ -51,9 +64,6 @@ SIMPLE_JWT = {
 # Session Inactivity & Lifetime Configuration
 SESSION_INACTIVITY_TIMEOUT_MINUTES = config("SESSION_INACTIVITY_TIMEOUT_MINUTES", default=15, cast=int)
 SESSION_MAX_LIFETIME_HOURS = config("SESSION_MAX_LIFETIME_HOURS", default=24, cast=int)
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config("DEBUG", default=True, cast=bool)
 
 ALLOWED_HOSTS = ["*"]
 
