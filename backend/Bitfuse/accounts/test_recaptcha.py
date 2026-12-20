@@ -133,7 +133,7 @@ class ReCaptchaServiceUnitTests(TestCase):
         self.assertTrue(res)
 
 
-@override_settings(RECAPTCHA_ENABLED=True)
+@override_settings(RECAPTCHA_ENABLED=True, TURNSTILE_SECRET="test-secret", TURNSTILE_ALLOWED_HOSTNAMES=["bitfuse.mw"])
 class ProtectedEndpointsIntegrationTests(TestCase):
     """Integration tests verifying all 8 protected endpoints require and validate reCAPTCHA."""
 
@@ -177,7 +177,7 @@ class ProtectedEndpointsIntegrationTests(TestCase):
 
         # 2. Invalid token -> 400
         mock_post.return_value = self._mock_google_success(action="wrong_action")
-        payload["recaptcha_token"] = "invalid-token"
+        payload["turnstile_token"] = "invalid-token"
         resp = self.client.post(url, payload, format="json")
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(resp.json()["detail"], "We couldn't verify this request. Please try again.")
@@ -199,7 +199,7 @@ class ProtectedEndpointsIntegrationTests(TestCase):
 
         # Valid token -> 200
         mock_post.return_value = self._mock_google_success(action="login")
-        payload["recaptcha_token"] = "valid-login-token"
+        payload["turnstile_token"] = "valid-login-token"
         resp = self.client.post(url, payload, format="json")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
 
