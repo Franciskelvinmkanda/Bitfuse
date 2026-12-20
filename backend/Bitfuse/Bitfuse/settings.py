@@ -320,24 +320,30 @@ PHONE_VERIFICATION_RESEND_COOLDOWN_SECONDS = config("PHONE_VERIFICATION_RESEND_C
 PHONE_VERIFICATION_MAX_SENDS_PER_HOUR = config("PHONE_VERIFICATION_MAX_SENDS_PER_HOUR", default=5, cast=int)
 PHONE_VERIFICATION_MAX_SENDS_PER_DAY = config("PHONE_VERIFICATION_MAX_SENDS_PER_DAY", default=10, cast=int)
 
-# reCAPTCHA Configuration
-RECAPTCHA_ENABLED = False
-RECAPTCHA_SECRET_KEY = config("RECAPTCHA_SECRET_KEY", default="")
-RECAPTCHA_SCORE_THRESHOLD = config("RECAPTCHA_SCORE_THRESHOLD", default=0.5, cast=float)
-RECAPTCHA_SCORE_THRESHOLD_FINANCIAL = config("RECAPTCHA_SCORE_THRESHOLD_FINANCIAL", default=0.7, cast=float)
-_recaptcha_hostnames_raw = config("RECAPTCHA_ALLOWED_HOSTNAMES", default="bitfuse.mw,www.bitfuse.mw")
-RECAPTCHA_ALLOWED_HOSTNAMES = [h.strip() for h in _recaptcha_hostnames_raw.split(",") if h.strip()]
+# Cloudflare Turnstile configuration.
+# Enabled by default in production. Missing secrets therefore fail closed.
+TURNSTILE_ENABLED = config("TURNSTILE_ENABLED", default=not DEBUG, cast=bool)
+TURNSTILE_SECRET = config("TURNSTILE_SECRET", default="")
+_turnstile_hostnames_raw = config(
+    "TURNSTILE_ALLOWED_HOSTNAMES",
+    default="bitfuse.mw,www.bitfuse.mw",
+)
+TURNSTILE_ALLOWED_HOSTNAMES = [
+    hostname.strip().lower()
+    for hostname in _turnstile_hostnames_raw.split(",")
+    if hostname.strip()
+]
 
-# CAPTCHA Configuration (backwards compatibility)
-CAPTCHA_ENABLED = RECAPTCHA_ENABLED
-CAPTCHA_PROVIDER = "recaptcha"
-CAPTCHA_SECRET_KEY = RECAPTCHA_SECRET_KEY
+# Backwards-compatible names for code paths that still import the old
+# verification function while the frontend/API contract is migrated.
+CAPTCHA_ENABLED = TURNSTILE_ENABLED
+CAPTCHA_PROVIDER = "turnstile"
+CAPTCHA_SECRET_KEY = TURNSTILE_SECRET
 
-# Production reCAPTCHA configuration safety check
-if not DEBUG and not TESTING and RECAPTCHA_ENABLED:
-    if not RECAPTCHA_SECRET_KEY:
-        from django.core.exceptions import ImproperlyConfigured
-        raise ImproperlyConfigured("RECAPTCHA_SECRET_KEY must be set in production when RECAPTCHA_ENABLED=True.")
+if not DEBUG and not TESTING and TURNSTILE_ENABLED and not TURNSTILE_SECRET:
+    raise ImproperlyConfigured(
+        "TURNSTILE_SECRET must be configured in production when Turnstile is enabled."
+    )
 
 # Google OAuth Configuration
 GOOGLE_CLIENT_ID = config("GOOGLE_CLIENT_ID", default="50963774471-dnqglh5mpe7s0bh6r3li3tdr1o31fibf.apps.googleusercontent.com")
