@@ -395,7 +395,10 @@ class GoogleAuthView(APIView):
 
     def post(self, request):
         turnstile_token = request.data.get("turnstile_token")
-        verify_turnstile(turnstile_token, expected_action="google_auth", request_ip=get_client_ip(request))
+        turnstile_action = request.data.get("turnstile_action")
+        if turnstile_action not in {"login", "register"}:
+            raise ValidationError({"detail": "Please complete the security check and try again."})
+        verify_turnstile(turnstile_token, expected_action=turnstile_action, request_ip=get_client_ip(request))
 
         credential = request.data.get("credential")
         id_token_input = request.data.get("id_token")
