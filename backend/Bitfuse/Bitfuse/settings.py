@@ -320,7 +320,12 @@ PHONE_VERIFICATION_RESEND_COOLDOWN_SECONDS = config("PHONE_VERIFICATION_RESEND_C
 PHONE_VERIFICATION_MAX_SENDS_PER_HOUR = config("PHONE_VERIFICATION_MAX_SENDS_PER_HOUR", default=5, cast=int)
 PHONE_VERIFICATION_MAX_SENDS_PER_DAY = config("PHONE_VERIFICATION_MAX_SENDS_PER_DAY", default=10, cast=int)
 
-# reCAPTCHA Configuration
+# Cloudflare Turnstile Configuration
+TURNSTILE_SECRET = config("TURNSTILE_SECRET", default="")
+_turnstile_hostnames_raw = config("TURNSTILE_ALLOWED_HOSTNAMES", default="bitfuse.mw,www.bitfuse.mw")
+TURNSTILE_ALLOWED_HOSTNAMES = [h.strip().lower() for h in _turnstile_hostnames_raw.split(",") if h.strip()]
+
+# Legacy reCAPTCHA settings remain temporarily for non-authentication endpoints.
 RECAPTCHA_ENABLED = False
 RECAPTCHA_SECRET_KEY = config("RECAPTCHA_SECRET_KEY", default="")
 RECAPTCHA_SCORE_THRESHOLD = config("RECAPTCHA_SCORE_THRESHOLD", default=0.5, cast=float)
@@ -330,10 +335,10 @@ RECAPTCHA_ALLOWED_HOSTNAMES = [h.strip() for h in _recaptcha_hostnames_raw.split
 
 # CAPTCHA Configuration (backwards compatibility)
 CAPTCHA_ENABLED = RECAPTCHA_ENABLED
-CAPTCHA_PROVIDER = "recaptcha"
+CAPTCHA_PROVIDER = "turnstile"
 CAPTCHA_SECRET_KEY = RECAPTCHA_SECRET_KEY
 
-# Production reCAPTCHA configuration safety check
+# Production reCAPTCHA configuration safety check (legacy endpoints only)
 if not DEBUG and not TESTING and RECAPTCHA_ENABLED:
     if not RECAPTCHA_SECRET_KEY:
         from django.core.exceptions import ImproperlyConfigured
