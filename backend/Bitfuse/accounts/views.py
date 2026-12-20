@@ -29,6 +29,7 @@ from .auth_services import (
     normalize_phone_number,
 )
 from .recaptcha import get_client_ip, verify_recaptcha
+from .turnstile import verify_turnstile
 from .services import perform_p2p_transfer
 from orders.models import Order
 
@@ -46,12 +47,8 @@ class RegisterView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        recaptcha_token = request.data.get("recaptcha_token")
-        verify_recaptcha(
-            recaptcha_token,
-            expected_action="register",
-            request_ip=get_client_ip(request),
-        )
+        turnstile_token = request.data.get("turnstile_token")
+        verify_turnstile(turnstile_token, expected_action="register", request_ip=get_client_ip(request))
 
         user = serializer.save()
 
@@ -86,12 +83,8 @@ class LoginView(APIView):
     throttle_scope = "auth"
 
     def post(self, request):
-        recaptcha_token = request.data.get("recaptcha_token")
-        verify_recaptcha(
-            recaptcha_token,
-            expected_action="login",
-            request_ip=get_client_ip(request),
-        )
+        turnstile_token = request.data.get("turnstile_token")
+        verify_turnstile(turnstile_token, expected_action="login", request_ip=get_client_ip(request))
 
         email_or_username = request.data.get("email") or request.data.get("username")
         password = request.data.get("password")
@@ -401,13 +394,8 @@ class GoogleAuthView(APIView):
     throttle_scope = "auth"
 
     def post(self, request):
-        recaptcha_token = request.data.get("recaptcha_token")
-        if recaptcha_token:
-            verify_recaptcha(
-                recaptcha_token,
-                expected_action="google_auth",
-                request_ip=get_client_ip(request),
-            )
+        turnstile_token = request.data.get("turnstile_token")
+        verify_turnstile(turnstile_token, expected_action="google_auth", request_ip=get_client_ip(request))
 
         credential = request.data.get("credential")
         id_token_input = request.data.get("id_token")
